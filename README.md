@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Marketplace
 
-## Getting Started
+A Facebook Marketplace–style web app where anyone can post items for sale, browse and search them by category, and message the seller. No login is needed.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase (PostgreSQL + Storage) · Vercel
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+| Feature | Where |
+|---|---|
+| Browse all listings in a responsive grid (newest first) | `/` |
+| Category filters: Electronics, Vehicles, Furniture, Clothing & Accessories, Gaming, Sporting Goods | sidebar (desktop) / chips (mobile) |
+| Keyword search (title, description, category); results update as you type | header search bar |
+| Create a listing: photo upload (drag & drop) with preview, title, price, category, location, email, description; live preview card | `/create` |
+| Listing detail page: large photo, price, description, category, location, date, seller info | `/item/[id]` |
+| Message Seller: the buyer's email and message are saved in the Supabase `messages` table | detail page |
+
+The same rules check the form twice: in the browser for instant feedback, and on the server (Server Actions) for real protection. The database also has `CHECK` constraints.
+
+## How it works
+
+```
+Browser ──(photo)──────────────▶ Supabase Storage  (bucket: listing-images)
+Browser ──(form, Server Action)─▶ Next.js server ──▶ Supabase Postgres (listings, messages)
+Pages (Server Components) ─────▶ read listings from Supabase on every request
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `src/app/page.tsx`: home page (grid, category filter, search via `?category=` and `?q=`)
+- `src/app/item/[id]/page.tsx`: listing detail page
+- `src/app/create/page.tsx` + `src/components/CreateListingForm.tsx`: create listing
+- `src/app/actions.ts`: Server Actions `createListing` and `sendMessage`
+- `src/lib/`: Supabase client, data queries, validation, categories, formatting
+- `supabase/schema.sql`: tables, Row Level Security policies and storage bucket
+- `supabase/seed.sql`: 20 demo listings
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Security (Row Level Security)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The schema starts from the one supplied with the assignment, with these changes:
 
-## Learn More
+- **Listings:** anyone can read and create. Nobody can edit or delete them through the public API (there is no login to prove ownership).
+- **Messages:** anyone can send one, but **nobody can read them publicly**, so buyer emails stay private. A message's `seller_email` must match the listing's real seller (the server looks it up; it is never taken from the browser).
+- **Storage:** public bucket that only accepts JPEG/PNG/WebP/GIF up to 5 MB.
+- Only the public *publishable* key is used. The secret/service-role key is never in the code.
 
-To learn more about Next.js, take a look at the following resources:
+## Run it locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run `supabase/schema.sql`, then (optionally) `supabase/seed.sql`.
+3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API Keys**:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+4. Install and start:
+   ```bash
+   npm install
+   npm run dev
+   ```
+5. Open http://localhost:3000
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy to Vercel
 
-## Deploy on Vercel
+1. Import this GitHub repo in Vercel.
+2. Add the same two environment variables (Production + Preview).
+3. Deploy. Use the `*.vercel.app` production domain as the public URL.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Photo credits
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The demo listing photos come from [Unsplash](https://unsplash.com) and are used under the [Unsplash License](https://unsplash.com/license). The photographers are credited in `supabase/seed.sql`.
