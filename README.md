@@ -31,7 +31,7 @@ Pages (Server Components) ─────▶ read listings from Supabase on ever
 - `src/app/actions.ts`: Server Actions `createListing` and `sendMessage`
 - `src/lib/`: Supabase client, data queries, validation, categories, formatting
 - `supabase/schema.sql`: tables, Row Level Security policies and storage bucket
-- `supabase/seed.sql`: 20 demo listings
+- `scripts/seed.mjs`: adds 19 demo listings (photos + data) to Supabase
 
 ## Security (Row Level Security)
 
@@ -45,7 +45,7 @@ The schema starts from the one supplied with the assignment, with these changes:
 ## Run it locally
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run `supabase/schema.sql`, then (optionally) `supabase/seed.sql`.
+2. In **SQL Editor**, run `supabase/schema.sql`.
 3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API Keys**:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
@@ -57,6 +57,7 @@ The schema starts from the one supplied with the assignment, with these changes:
    npm run dev
    ```
 5. Open http://localhost:3000
+6. Optional demo data: put one photo per product in `seed-images/` (names are listed in `scripts/seed.mjs`), then run `node --env-file=.env.local scripts/seed.mjs`.
 
 ## Deploy to Vercel
 
@@ -66,4 +67,4 @@ The schema starts from the one supplied with the assignment, with these changes:
 
 ## Photo credits
 
-The demo listing photos come from [Unsplash](https://unsplash.com) and are used under the [Unsplash License](https://unsplash.com/license). The photographers are credited in `supabase/seed.sql`.
+The demo listing photos come from [Unsplash](https://unsplash.com) and are used under the [Unsplash License](https://unsplash.com/license). 

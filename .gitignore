@@ -42,3 +42,6 @@ next-env.d.ts
 
 # allow the example env file
 !.env.example
+
+# demo photos used by scripts/seed.mjs (not committed)
+/seed-images/
